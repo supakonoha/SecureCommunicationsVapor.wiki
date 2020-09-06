@@ -145,11 +145,20 @@ Q7rF7dsKen0d+sRJxQIMG3Q+/wejozGhvA==
     }
 
     app.get("hello") { req -> String in
-        guard let publicKeyHeader = req.headers["X-PublicKey"].first  else {
+        guard let publicKeyHeaderBase64 = req.headers["X-PublicKey"].first  else {
             throw Abort(.badRequest)
         }
 
-        guard let publicKey = try? KeyStore.publicKey(pemRepresentation: publicKeyHeader)  else {
+        guard let publicHeaderData = Data(base64Encoded: publicKeyHeaderBase64) else {
+            throw Abort(.badRequest)
+        }
+
+        guard let publicHeader = String(data: publicHeaderData, encoding: .utf8) else {
+            throw Abort(.badRequest)
+        }
+
+        guard let publicKey = try? KeyStore.publicKey(
+                pemRepresentation: publicHeader)  else {
             throw Abort(.badRequest)
         }
 
@@ -174,5 +183,29 @@ Q7rF7dsKen0d+sRJxQIMG3Q+/wejozGhvA==
 On Xcode click on `Run` button. On the console you should see:
 
 ```
+[ NOTICE ] Server starting on http://127.0.0.1:8080
 ```
 
+Go to the Terminal and execute:
+
+```
+$ curl http://127.0.0.1:8080/hello
+```
+
+You will receive a 400 response:
+
+```
+{"error":true,"reason":"Bad Request"}
+```
+
+We need the public key on the header encoded on Base64. Now execute this:
+
+```
+curl -H 'X-PublicKey: LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFazExWVh3ajZrUTg4eFFiQzdUOW9VNUsvZGNWYQpsL1c4Zys2Z3hqejh3N1ZEbDlCWnBxZ3RGOGpKdUMydk01WW1LSzNuWEQ4REIrT1Z1Q2ZQQjEvbHFnPT0KLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t' http://127.0.0.1:8080/hello
+```
+
+And you will receive the encoded message:
+
+```
+bBT3wNGTIvQ99/WT/ZA8AaI9XbDrsMzj6IdtJ6oSl6E8S9QPHsZRx+k=
+```
