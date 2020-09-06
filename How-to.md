@@ -120,10 +120,59 @@ let package = Package(
 # Encrypt `hello` endpoint
 
 We want to encrypt the `hello` endpoint. For that we need to:
-* receive the public key from the client. For example on the headers of the request.
+* receive the public key from the client. For example on the headers of the request (We are going to use `X-PublicKey`. "X-" prefixed headers are not officially recommended anymore but this is just an example). We are waiting to receive a PEM representation of the public key.
 * use a salt that both parts knows.
 * encrypt the response using the private key we are created on the previous step.
 
+Your `routes.swift` file should be something like:
+
 ```swift
+import Vapor
+import SecureCommunicationsVapor
+
+func routes(_ app: Application) throws {
+    let privateKey = """
+-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIDybxqT9ou9uDS5dPxS8mvmPjOaHjkL79ZC/UCAXtcY4oAoGCCqGSM49
+AwEHoUQDQgAE2qk3lQHFQ0PEp8/TcKAnD3VmGXOrbpi8VRLHlfbq/yDTm32AOAtV
+Q7rF7dsKen0d+sRJxQIMG3Q+/wejozGhvA==
+-----END EC PRIVATE KEY-----
+"""
+    let salt = "This is our salt"
+
+    app.get { req in
+        return "It works!"
+    }
+
+    app.get("hello") { req -> String in
+        guard let publicKeyHeader = req.headers["X-PublicKey"].first  else {
+            throw Abort(.badRequest)
+        }
+
+        guard let publicKey = try? KeyStore.publicKey(pemRepresentation: publicKeyHeader)  else {
+            throw Abort(.badRequest)
+        }
+
+        guard let privateKey = try? KeyStore.privateKey(pemRepresentation: privateKey) else {
+            throw Abort(.internalServerError)
+        }
+
+        guard let encryptedMessage = "Hello, world!".sealAES(
+                senderPrivateKey: privateKey,
+                recipientPublicKey: publicKey,
+                salt: salt) else {
+            throw Abort(.internalServerError)
+        }
+
+        return encryptedMessage
+    }
+}
+```
+
+# Testing our endpoint
+
+On Xcode click on `Run` button. On the console you should see:
 
 ```
+```
+
