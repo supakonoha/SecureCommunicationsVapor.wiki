@@ -68,3 +68,18 @@ Open the `Package.swift` file and add the library to `dependencies` section:
     ],
 ```
 
+Add `SecureCommunicationsVapor` to your target's dependencies:
+
+```swift
+```
+
+# Encrypt `hello` endpoint
+
+We want to encrypt the `hello` endpoint. For that we need to:
+* receive the public key from the client. For example on the headers of the request.
+* use a salt that both parts knows.
+* encrypt the response using the private key we are created on the previous step.
+
+```swift
+
+```
