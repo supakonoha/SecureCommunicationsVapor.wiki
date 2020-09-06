@@ -7,7 +7,33 @@ We need a private and a public key for our server. This is an example, but in yo
 On Terminal execute this:
 
 ```
-``` 
+$ openssl ecparam -name prime256v1 -genkey -noout -out key.pem
+```
+
+These keys will be formatted as follows:
+
+```
+-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIDybxqT9ou9uDS5dPxS8mvmPjOaHjkL79ZC/UCAXtcY4oAoGCCqGSM49
+AwEHoUQDQgAE2qk3lQHFQ0PEp8/TcKAnD3VmGXOrbpi8VRLHlfbq/yDTm32AOAtV
+Q7rF7dsKen0d+sRJxQIMG3Q+/wejozGhvA==
+-----END EC PRIVATE KEY-----
+```
+
+And to obtain the public key:
+
+```
+$ openssl ec -in key.pem -pubout -out public.pem
+```
+
+These keys will be formatted as follows:
+
+```
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2qk3lQHFQ0PEp8/TcKAnD3VmGXOr
+bpi8VRLHlfbq/yDTm32AOAtVQ7rF7dsKen0d+sRJxQIMG3Q+/wejozGhvA==
+-----END PUBLIC KEY-----
+```
 
 # Getting Started
 
