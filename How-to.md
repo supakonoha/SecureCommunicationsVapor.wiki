@@ -117,7 +117,7 @@ let package = Package(
 )
 ```
 
-#Configuration
+# Configuration
 
 If you want to do calls from devices on the same network, you need to change the `configure.swift` file and add `hostname` and `port` properties:
 
