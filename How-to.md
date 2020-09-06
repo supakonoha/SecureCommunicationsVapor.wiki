@@ -60,17 +60,61 @@ vapor xcode
 Open the `Package.swift` file and add the library to `dependencies` section:
 
 ```swift
-    dependencies: [
-        // 💧 A server-side Swift web framework.
-        .package(url: "https://github.com/vapor/vapor.git", from: "4.0.0"),
-        // SecureCommunicationsVapor
-        .package(url: "https://github.com/supakonoha/SecureCommunicationsVapor", from: "1.0.0")
-    ],
+dependencies: [
+    // 💧 A server-side Swift web framework.
+    .package(url: "https://github.com/vapor/vapor.git", from: "4.29.1"),
+    // SecureCommunicationsVapor
+    .package(url: "https://github.com/supakonoha/SecureCommunicationsVapor", from: "1.0.0")
+],
 ```
 
 Add `SecureCommunicationsVapor` to your target's dependencies:
 
 ```swift
+dependencies: [
+    .product(name: "Vapor", package: "vapor"),
+    .product(name: "SecureCommunicationsVapor", package: "SecureCommunicationsVapor")
+],
+```
+
+The full `Package.swift` file should be:
+
+```swift
+// swift-tools-version:5.3
+import PackageDescription
+
+let package = Package(
+    name: "hello",
+    platforms: [
+       .macOS(.v11)
+    ],
+    dependencies: [
+        // 💧 A server-side Swift web framework.
+        .package(url: "https://github.com/vapor/vapor.git", from: "4.29.1"),
+        // SecureCommunicationsVapor
+        .package(url: "https://github.com/supakonoha/SecureCommunicationsVapor", from: "1.0.0")
+    ],
+    targets: [
+        .target(
+            name: "App",
+            dependencies: [
+                .product(name: "Vapor", package: "vapor"),
+                .product(name: "SecureCommunicationsVapor", package: "SecureCommunicationsVapor")
+            ],
+            swiftSettings: [
+                // Enable better optimizations when building in Release configuration. Despite the use of
+                // the `.unsafeFlags` construct required by SwiftPM, this flag is recommended for Release
+                // builds. See <https://github.com/swift-server/guides#building-for-production> for details.
+                .unsafeFlags(["-cross-module-optimization"], .when(configuration: .release))
+            ]
+        ),
+        .target(name: "Run", dependencies: [.target(name: "App")]),
+        .testTarget(name: "AppTests", dependencies: [
+            .target(name: "App"),
+            .product(name: "XCTVapor", package: "vapor"),
+        ])
+    ]
+)
 ```
 
 # Encrypt `hello` endpoint
