@@ -121,7 +121,7 @@ let package = Package(
 
 We want to encrypt the `hello` endpoint. For that we need to:
 * receive the public key from the client. For example on the headers of the request (We are going to use `X-PublicKey`. "X-" prefixed headers are not officially recommended anymore but this is just an example). We are waiting to receive a PEM representation of the public key.
-* use a salt that both parts knows.
+* use a salt that both parts know.
 * encrypt the response using the private key we are created on the previous step.
 
 Your `routes.swift` file should be something like:
